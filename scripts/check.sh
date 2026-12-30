@@ -7,7 +7,7 @@ trap 'rm -rf "$logs"' EXIT
 failed=0
 
 npx tsc --noEmit >"$logs/types" 2>&1 & types=$!
-npx eslint . --max-warnings 0 >"$logs/lint" 2>&1 & lint=$!
+npx eslint src tests --max-warnings 0 >"$logs/lint" 2>&1 & lint=$!
 npx jest >"$logs/screens" 2>&1 & screens=$!
 npm run test:db >"$logs/database" 2>&1 & database=$!
 

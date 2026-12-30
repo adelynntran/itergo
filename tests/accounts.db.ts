@@ -1,28 +1,7 @@
 import assert from 'node:assert/strict';
-import { loadEnvFile } from 'node:process';
 import { before, test } from 'node:test';
 
-import { createClient } from '@supabase/supabase-js';
-
-loadEnvFile('.env.local');
-
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const key = process.env.EXPO_PUBLIC_SUPABASE_KEY!;
-const password = 'correct horse';
-
-const connect = () => createClient(url, key, { auth: { persistSession: false } });
-
-async function join(name: string) {
-  const client = connect();
-  const email = `${name.toLowerCase()}-${crypto.randomUUID()}@example.com`;
-  const { data, error } = await client.auth.signUp({
-    email,
-    password,
-    options: { data: { name } },
-  });
-  if (error) throw error;
-  return { client, email, id: data.user!.id };
-}
+import { connect, join, password } from './people.ts';
 
 let mai: Awaited<ReturnType<typeof join>>;
 let sam: Awaited<ReturnType<typeof join>>;

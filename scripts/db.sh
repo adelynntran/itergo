@@ -3,7 +3,7 @@ set -e
 cd "$(dirname "$0")/.."
 
 scripts/supabase.sh start --runtime native \
-  --exclude functions,studio,analytics,pooler,mail,storage,realtime >/dev/null
+  --exclude functions,studio,analytics,pooler,mail >/dev/null
 scripts/supabase.sh migration up >/dev/null
 scripts/supabase.sh status --env --output-format text \
   --override-name API_URL=EXPO_PUBLIC_SUPABASE_URL \
