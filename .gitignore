@@ -1,13 +1,12 @@
-# secrets
-.env
-.env.*
-!.env.example
-
-# made by tools
 node_modules/
 .expo/
+.supabase/
 dist/
 ios/
 android/
 coverage/
+expo-env.d.ts
+.env
+.env.*
+!.env.example
 .DS_Store
