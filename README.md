@@ -6,7 +6,7 @@ You throw ideas into a shared plan, turn the plan into a real trip, keep track o
 
 The name is Latin: *iter* (journey) + *ergo* (therefore).
 
-I'm starting over from [my March version](https://github.com/adelynntran/itergo-march-2026). So far you can sign up, sign in and look at an empty home screen.
+I'm starting over from [my March version](https://github.com/adelynntran/itergo-march-2026). So far you can save anything you find, start a plan, let friends in with a PIN, and vote and comment on ideas together. The map is next.
 
 ## Run it
 
