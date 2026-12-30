@@ -9,7 +9,13 @@
     "ios": { "bundleIdentifier": "com.adelynntran.itergo", "supportsTablet": true },
     "android": { "package": "com.adelynntran.itergo" },
     "web": { "output": "single" },
-    "plugins": ["expo-router", "expo-status-bar", "expo-sqlite", "expo-font"],
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      "expo-font",
+      ["expo-location", { "locationWhenInUsePermission": "Itergo uses where you are to put places on your map." }]
+    ],
     "experiments": { "typedRoutes": true }
   }
 }

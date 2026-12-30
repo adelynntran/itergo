@@ -186,9 +186,9 @@ export function Heart({ full }: { full: boolean }) {
   );
 }
 
-type SheetProps = PropsWithChildren<{ title: string; onClose: () => void }>;
+type SheetProps = PropsWithChildren<{ title: string; onClose: () => void; still?: boolean }>;
 
-export function Sheet({ title, onClose, children }: SheetProps) {
+export function Sheet({ title, onClose, still, children }: SheetProps) {
   return (
     <Modal transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -210,12 +210,16 @@ export function Sheet({ title, onClose, children }: SheetProps) {
             </Txt>
             <TextButton label="Close" onPress={onClose} />
           </View>
-          <ScrollView
-            style={styles.sheetBody}
-            contentContainerStyle={styles.sheetContent}
-            keyboardShouldPersistTaps="handled">
-            {children}
-          </ScrollView>
+          {still ? (
+            <View style={[styles.sheetBody, styles.sheetContent]}>{children}</View>
+          ) : (
+            <ScrollView
+              style={styles.sheetBody}
+              contentContainerStyle={styles.sheetContent}
+              keyboardShouldPersistTaps="handled">
+              {children}
+            </ScrollView>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>

@@ -1,13 +1,15 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { categories, type Category } from '@/lib/categories';
-import { removePhotos } from '@/lib/photo';
-import { usePlans, type Idea, type VoteKind } from '@/lib/plans';
+import { pickPhoto, removePhotos, uploadPhoto } from '@/lib/photo';
+import { usePlans, type Idea, type Spot, type VoteKind } from '@/lib/plans';
 import { supabase } from '@/lib/supabase';
 
 import { Comments } from './comments';
 import { PhotoPrint, said } from './idea-list';
+import { SpotPicker } from './spot-picker';
 import { Button, Choices, Dashes, Field, Line, Problem, Sheet, TextButton, Txt } from './ui';
 
 const votes: { value: VoteKind; label: string }[] = [
@@ -28,14 +30,15 @@ export function IdeaSheet({ id, onClose }: { id: string; onClose: () => void }) 
   }
   return (
     <Sheet title={idea.name} onClose={onClose}>
-      <Details idea={idea} onDeleted={onClose} />
+      <Details idea={idea} onClose={onClose} />
     </Sheet>
   );
 }
 
-function Details({ idea, onDeleted }: { idea: Idea; onDeleted: () => void }) {
+function Details({ idea, onClose }: { idea: Idea; onClose: () => void }) {
   const { me, plans, act } = usePlans();
   const [editing, setEditing] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const plan = plans.find((p) => p.id === idea.planId);
   const canEdit = plan ? plan.canEdit : idea.addedBy === me;
@@ -49,7 +52,17 @@ function Details({ idea, onDeleted }: { idea: Idea; onDeleted: () => void }) {
     else setProblem(await act(table.insert({ idea_id: idea.id, kind })));
   }
 
-  if (editing) return <Edit idea={idea} onDone={() => setEditing(false)} onDeleted={onDeleted} />;
+  async function putOnMap({ lat, lng }: Spot) {
+    setPicking(false);
+    setProblem(await act(supabase.from('ideas').update({ lat, lng }).eq('id', idea.id)));
+  }
+
+  function showOnMap() {
+    onClose();
+    router.navigate(`/map?at=${idea.id}`);
+  }
+
+  if (editing) return <Edit idea={idea} onDone={() => setEditing(false)} onDeleted={onClose} />;
 
   return (
     <>
@@ -61,6 +74,21 @@ function Details({ idea, onDeleted }: { idea: Idea; onDeleted: () => void }) {
         {idea.place && <Line left="Where" right={idea.place} />}
       </View>
       {!idea.place && canEdit && <WhereIsThis idea={idea} />}
+      {idea.spot && (
+        <>
+          <Button label="Show on map" onPress={showOnMap} quiet />
+          <Button label="Directions" onPress={() => Linking.openURL(directions(idea.spot!))} quiet />
+        </>
+      )}
+      {canEdit && (
+        <TextButton
+          label={idea.spot ? 'Move it on the map' : 'Put it on the map'}
+          onPress={() => setPicking(true)}
+        />
+      )}
+      {picking && (
+        <SpotPicker start={idea.spot} onPick={putOnMap} onClose={() => setPicking(false)} />
+      )}
       {idea.link && <Button label="Open link" onPress={() => Linking.openURL(idea.link!)} quiet />}
       {canEdit && <Button label="Edit" onPress={() => setEditing(true)} quiet />}
       {plan && (
@@ -87,6 +115,9 @@ function Details({ idea, onDeleted }: { idea: Idea; onDeleted: () => void }) {
     </>
   );
 }
+
+const directions = ({ lat, lng }: Spot) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
 function WhereIsThis({ idea }: { idea: Idea }) {
   const { act } = usePlans();
@@ -152,6 +183,23 @@ function Edit({ idea, onDone, onDeleted }: EditProps) {
     if (!mistake) onDone();
   }
 
+  async function changePhoto() {
+    try {
+      const photo = await pickPhoto();
+      if (!photo) return;
+      setBusy(true);
+      const path = await uploadPhoto(idea.id, photo);
+      const mistake = path
+        ? await act(supabase.from('ideas').update({ photo: path }).eq('id', idea.id))
+        : "The photo didn't upload. Try again.";
+      if (!mistake && idea.photo) await removePhotos([idea.photo]);
+      setProblem(mistake);
+    } catch {
+      setProblem("That photo didn't open. Try another one.");
+    }
+    setBusy(false);
+  }
+
   async function remove() {
     if (!sure) return setSure(true);
     setBusy(true);
@@ -167,6 +215,12 @@ function Edit({ idea, onDone, onDeleted }: EditProps) {
       <Field label="Name" value={name} onChangeText={setName} maxLength={120} />
       <Field label="Note" value={note} onChangeText={setNote} maxLength={1000} multiline />
       <Field label="Where" value={place} onChangeText={setPlace} maxLength={200} />
+      <Button
+        label={idea.photo ? 'Change the photo' : 'Add a photo'}
+        onPress={changePhoto}
+        busy={busy}
+        quiet
+      />
       <Txt>Category</Txt>
       <Choices
         label="Category"

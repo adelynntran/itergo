@@ -11,11 +11,11 @@ import { Heart, Line, Problem, Txt } from './ui';
 export const said = (idea: Idea) =>
   idea.note ? `${idea.adder}: ${idea.note}` : `${idea.adder} saved this`;
 
-export function IdeaList({ ideas }: { ideas: Idea[] }) {
+export function IdeaList({ ideas, numbered }: { ideas: Idea[]; numbered?: boolean }) {
   return (
     <View role="list">
-      {ideas.map((idea) => (
-        <Row key={idea.id} idea={idea} />
+      {ideas.map((idea, i) => (
+        <Row key={idea.id} idea={idea} number={numbered ? i + 1 : undefined} />
       ))}
     </View>
   );
@@ -38,7 +38,7 @@ export function IdeaGroups({ ideas }: { ideas: Idea[] }) {
     ));
 }
 
-function Row({ idea }: { idea: Idea }) {
+function Row({ idea, number }: { idea: Idea; number?: number }) {
   const openIdea = useOpenIdea();
   return (
     <View role="listitem" style={styles.row}>
@@ -48,6 +48,7 @@ function Row({ idea }: { idea: Idea }) {
         onPress={() => openIdea(idea.id)}
         style={({ pressed }) => [styles.words, pressed && styles.dim]}>
         <Txt bold size={18}>
+          {number && `${number} `}
           {idea.name}
         </Txt>
         <Txt quiet>{said(idea)}</Txt>

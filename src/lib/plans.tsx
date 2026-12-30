@@ -25,6 +25,7 @@ export type Plan = {
   joinAs: Role;
   canEdit: boolean;
 };
+export type Spot = { lat: number; lng: number };
 export type Comment = {
   id: string;
   author: string;
@@ -43,6 +44,7 @@ export type Idea = {
   link: string | null;
   category: Category;
   place: string | null;
+  spot: Spot | null;
   photo: string | null;
   votes: { user: string; name: string; kind: VoteKind }[];
   comments: Comment[];
@@ -70,7 +72,7 @@ async function load(me: string): Promise<Loaded | string> {
     supabase
       .from('ideas')
       .select(
-        `id, plan_id, added_by, name, note, link, category, place, photo,
+        `id, plan_id, added_by, name, note, link, category, place, lat, lng, photo,
         adder:profiles!added_by(name),
         votes(user_id, kind, profiles(name)),
         comments(id, author, body, reply_to, created_at, profiles!author(name), reactions(emoji, user_id))`,
@@ -108,6 +110,7 @@ async function load(me: string): Promise<Loaded | string> {
       link: idea.link,
       category: idea.category,
       place: idea.place,
+      spot: idea.lat === null ? null : { lat: idea.lat, lng: idea.lng },
       photo: idea.photo,
       votes: idea.votes.map((v: any) => ({
         user: v.user_id,

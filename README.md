@@ -6,7 +6,7 @@ You throw ideas into a shared plan, turn the plan into a real trip, keep track o
 
 The name is Latin: *iter* (journey) + *ergo* (therefore).
 
-I'm starting over from [my March version](https://github.com/adelynntran/itergo-march-2026). So far you can save anything you find, start a plan, let friends in with a PIN, and vote and comment on ideas together. The map is next.
+I'm starting over from [my March version](https://github.com/adelynntran/itergo-march-2026). So far you can save anything you find, start a plan, let friends in with a PIN, vote and comment on ideas together, and see everything on a map.
 
 ## Run it
 
@@ -21,4 +21,4 @@ It opens in your browser at http://localhost:8081. The first start downloads a l
 
 `npm run check` runs the types, lint and tests. `npm run stop` turns the database off.
 
-Built with Expo and Supabase.
+Built with Expo and Supabase. The map is [OpenFreeMap](https://openfreemap.org), with data from OpenStreetMap.

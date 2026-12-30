@@ -5,6 +5,7 @@ import UPNG from 'upng-js';
 
 import { dither } from '@/lib/photo';
 import { supabase } from '@/lib/supabase';
+import { whereAmI } from '@/lib/where';
 
 jest.mock('@/lib/supabase', () => ({
   supabase: {
@@ -20,6 +21,9 @@ jest.mock('@/lib/supabase', () => ({
     removeChannel: jest.fn(),
   },
 }));
+
+jest.mock('@/components/map', () => () => null);
+jest.mock('@/lib/where', () => ({ whereAmI: jest.fn() }));
 
 const auth = jest.mocked(supabase.auth);
 const inserted = jest.fn();
@@ -65,6 +69,8 @@ const idea = {
   link: null,
   category: 'food',
   place: null,
+  lat: null,
+  lng: null,
   photo: null,
   votes: [],
   comments: [],
@@ -78,6 +84,8 @@ const ness = {
   name: 'Loch Ness',
   note: 'for the monster',
   category: 'nature',
+  lat: 57.3,
+  lng: -4.45,
   votes: [{ user_id: 'sam', kind: 'must', profiles: { name: 'Sam' } }],
 };
 
@@ -212,5 +220,32 @@ test('photos become black dots on clear paper', () => {
   const png = UPNG.decode(UPNG.encode([dots.buffer as ArrayBuffer], 16, 16, 0));
   expect(new Uint8Array(UPNG.toRGBA8(png)[0]).filter((_, i) => i % 4 === 3)).toEqual(
     new Uint8Array(inked),
+  );
+});
+
+test('the map list splits what has a spot from what does not', async () => {
+  await open('/map', signedIn);
+  expect(await screen.findByText('1 Loch Ness')).toBeTruthy();
+  expect(screen.getByText('Not on the map yet')).toBeTruthy();
+  expect(screen.getByText('Cat café')).toBeTruthy();
+});
+
+test("I'm here now saves the spot, and says so when location is off", async () => {
+  await open('/', signedIn);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Add' }));
+  const here = () => fireEvent.press(screen.getByRole('button', { name: "I'm here now" }));
+
+  jest.mocked(whereAmI).mockResolvedValueOnce(null);
+  await act(async () => here());
+  expect(await screen.findByText(/Can't see where you are/)).toBeTruthy();
+
+  jest.mocked(whereAmI).mockResolvedValueOnce({ lat: 16.06, lng: 108.24 });
+  await act(async () => here());
+  await fireEvent.changeText(screen.getByLabelText('What did you find?'), 'Beach');
+  tables.ideas = offline;
+  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Add it' })));
+  expect(inserted).toHaveBeenCalledWith(
+    'ideas',
+    expect.objectContaining({ name: 'Beach', lat: 16.06, lng: 108.24 }),
   );
 });

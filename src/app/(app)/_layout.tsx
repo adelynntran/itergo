@@ -47,7 +47,7 @@ function App() {
   return (
     <OpenIdea value={setIdeaId}>
       <Tabs style={styles.page}>
-        <TabSlot />
+        <TabSlot style={styles.slot} />
         {problem && (
           <View style={styles.problem}>
             <View style={styles.shrink}>
@@ -59,6 +59,9 @@ function App() {
         <TabList style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
           <TabTrigger name="saved" href="/" asChild>
             <Tab>Saved</Tab>
+          </TabTrigger>
+          <TabTrigger name="map" href="/map" asChild>
+            <Tab>Map</Tab>
           </TabTrigger>
           <TabTrigger name="plans" href="/plans" asChild>
             <Tab>Plans</Tab>
@@ -88,6 +91,7 @@ function Tab({ children, isFocused, ...props }: TabProps) {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: paper },
+  slot: { flex: 1, minHeight: 0 },
   bar: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
@@ -100,9 +104,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1.5,
     borderColor: ink,
   },
-  tab: { minHeight: 52, paddingHorizontal: 10, justifyContent: 'center' },
+  tab: { minHeight: 52, paddingHorizontal: 8, justifyContent: 'center' },
   here: { textDecorationLine: 'underline' },
-  add: { width: 110, marginLeft: 'auto' },
+  add: { width: 84, marginLeft: 'auto' },
   problem: {
     flexDirection: 'row',
     alignItems: 'center',
