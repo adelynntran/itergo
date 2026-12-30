@@ -10,6 +10,7 @@ import { OpenIdea } from '@/components/open-idea';
 import { Button, Problem, Screen, TextButton, Txt } from '@/components/ui';
 import { PlansProvider, usePlans } from '@/lib/plans';
 import { useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
 import { ink, maxWidth, paper } from '@/theme';
 
 export default function AppLayout() {
@@ -36,6 +37,10 @@ function App() {
           <>
             <Problem>{problem}</Problem>
             <Button label="Try again" onPress={refresh} />
+            <TextButton
+              label="Sign out"
+              onPress={() => supabase.auth.signOut({ scope: 'local' })}
+            />
           </>
         ) : (
           <ActivityIndicator aria-label="Loading" color={ink} />

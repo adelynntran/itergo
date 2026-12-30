@@ -4,6 +4,8 @@ cd "$(dirname "$0")/.."
 
 scripts/supabase.sh start --runtime native \
   --exclude functions,studio,analytics,pooler,mail >/dev/null
+[ -s .supabase/stack ] ||
+  scripts/supabase.sh status | sed -n 's/.*"identity":{"id":"\([^"]*\)".*/\1/p' >.supabase/stack
 scripts/supabase.sh migration up >/dev/null
 scripts/supabase.sh status --env --output-format text \
   --override-name API_URL=EXPO_PUBLIC_SUPABASE_URL \
