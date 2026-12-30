@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
 
-import { Button, Field, Problem, Screen, Title } from '@/components/ui';
+import { Button, Field, Problem, Screen, Title, link } from '@/components/ui';
 import { checkFields, signUp } from '@/lib/auth';
 
 export default function SignUp() {
@@ -45,7 +45,7 @@ export default function SignUp() {
       />
       <Problem>{problem}</Problem>
       <Button label="Sign up" onPress={submit} busy={busy} />
-      <Link href="/sign-in" replace style={{ fontSize: 16, paddingVertical: 12 }}>
+      <Link href="/sign-in" replace style={link}>
         Already have an account? Sign in
       </Link>
     </Screen>
