@@ -1,0 +1,13 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# made by tools
+node_modules/
+.expo/
+dist/
+ios/
+android/
+coverage/
+.DS_Store

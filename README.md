@@ -1,0 +1,9 @@
+# Itergo
+
+My friends and I keep sending each other places we want to go, and then we never go. I'm building Itergo to fix that.
+
+You throw ideas into a shared plan, turn the plan into a real trip, keep track of the days and who paid for what, and end up with a journal afterwards.
+
+The name is Latin: *iter* (journey) + *ergo* (therefore).
+
+I'm starting over from [my March version](https://github.com/adelynntran/itergo-march-2026). There's nothing to run yet.
