@@ -6,4 +6,19 @@ You throw ideas into a shared plan, turn the plan into a real trip, keep track o
 
 The name is Latin: *iter* (journey) + *ergo* (therefore).
 
-I'm starting over from [my March version](https://github.com/adelynntran/itergo-march-2026). There's nothing to run yet.
+I'm starting over from [my March version](https://github.com/adelynntran/itergo-march-2026). So far you can sign up, sign in and look at an empty home screen.
+
+## Run it
+
+You need Node 22 and a Mac with Apple silicon. No Docker.
+
+```sh
+npm install
+npm start
+```
+
+It opens in your browser at http://localhost:8081. The first start downloads a local database, so give it a minute.
+
+`npm run check` runs the types, lint and tests. `npm run stop` turns the database off.
+
+Built with Expo and Supabase.
